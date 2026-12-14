@@ -8,7 +8,7 @@ export const options = {
       startRate: 10,
       timeUnit: '1s',
       preAllocatedVUs: 50,
-      maxVUs: 250,
+      maxVUs: 300,
       stages: [
         // Step 1: 20 RPS
         { duration: '15s', target: 20 },
@@ -29,6 +29,10 @@ export const options = {
         // Step 5: 60 RPS
         { duration: '15s', target: 60 },
         { duration: '2m',  target: 60 },
+      
+        // Step 6: 70 RPS
+        { duration: '15s', target: 70 },
+        { duration: '2m',  target: 70 },
       ],
     },
   },
