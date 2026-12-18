@@ -7,32 +7,37 @@ export const options = {
       executor: 'ramping-arrival-rate',
       startRate: 10,
       timeUnit: '1s',
-      preAllocatedVUs: 50,
-      maxVUs: 300,
+      preAllocatedVUs: 100,    // Ready for higher RPS without mid-ramp allocation jitter
+      maxVUs: 500,             // Headroom for queuing near 140–180 RPS before abort
+      gracefulStop: '30s',
       stages: [
-        // Step 1: 20 RPS
-        { duration: '15s', target: 20 },
-        { duration: '2m',  target: 20 },
-
-        // Step 2: 30 RPS
-        { duration: '15s', target: 30 },
-        { duration: '2m',  target: 30 },
-
-        // Step 3: 40 RPS
-        { duration: '15s', target: 40 },
-        { duration: '2m',  target: 40 },
-
-        // Step 4: 50 RPS
-        { duration: '15s', target: 50 },
-        { duration: '2m',  target: 50 },
-
-        // Step 5: 60 RPS
+        // Step 1: 60 RPS
         { duration: '15s', target: 60 },
         { duration: '2m',  target: 60 },
+
+        // Step 2: 80 RPS
+        { duration: '15s', target: 80 },
+        { duration: '2m',  target: 80 },
+
+        // Step 3: 100 RPS
+        { duration: '15s', target: 100 },
+        { duration: '2m',  target: 100 },
+
+        // Step 4: 120 RPS
+        { duration: '15s', target: 120 },
+        { duration: '2m',  target: 120 },
+
+        // Step 5: 140 RPS
+        { duration: '15s', target: 140 },
+        { duration: '2m',  target: 140 },
       
-        // Step 6: 70 RPS
-        { duration: '15s', target: 70 },
-        { duration: '2m',  target: 70 },
+        // Step 6: 160 RPS
+        { duration: '15s', target: 160 },
+        { duration: '2m',  target: 160 },
+
+        // Step 6: 180 RPS
+        { duration: '15s', target: 180 },
+        { duration: '2m',  target: 180 },
       ],
     },
   },
