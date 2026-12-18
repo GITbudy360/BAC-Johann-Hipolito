@@ -18,17 +18,23 @@ sudo k3s kubectl apply -f /home/itpadm/BAC-Johann-Hipolito/k8s-cluster/configmap
 echo "5. Applying redis-deployment.yaml..."
 sudo k3s kubectl apply -f /home/itpadm/BAC-Johann-Hipolito/k8s-cluster/redis-cluster/redis-deployment.yaml
 
-echo "6. Monitoring the Redis Cluster pods (after waiting for 30s)..."
-# Wait for the Redis pods to be ready before proceeding
-sleep 30
-sudo k3s kubectl exec -it redis-master-leader-0 -n redis-cluster -c redis-master-leader -- redis-cli cluster info
-echo "Another 10s"
-sleep 10
-sudo k3s kubectl exec -it redis-master-leader-0 -n redis-cluster -c redis-master-leader -- redis-cli cluster info
-echo "Another 10s"
-sleep 10
-sudo k3s kubectl exec -it redis-master-leader-0 -n redis-cluster -c redis-master-leader -- redis-cli cluster info
+echo "Waiting for all 6 Redis pods to become Ready..."
+until [ "$(sudo k3s kubectl get pods -n redis-cluster -l cluster=redis-master --no-headers 2>/dev/null | grep -c '2/2 *Running')" -eq 6 ]; do
+  sleep 5
+done
 
-echo "7. Restarting FastAPI pods now that Redis Cluster is ready..."
+echo "Waiting for Redis Cluster slots and gossip to converge..."
+until sudo k3s kubectl exec redis-master-leader-0 -n redis-cluster -c redis-master-leader -- redis-cli cluster info 2>/dev/null \
+  | tr -d '\r' \
+  | awk -F: '
+      $1=="cluster_state"       && $2=="ok"    { ok=1 }
+      $1=="cluster_known_nodes" && $2=="6"     { nodes=1 }
+      $1=="cluster_slots_ok"    && $2=="16384" { slots=1 }
+      END { exit !(ok && nodes && slots) }
+    '; do
+  sleep 5
+done
+
+echo "6. Restarting FastAPI pods now that Redis Cluster is ready..."
 sudo k3s kubectl rollout restart deployment fastapi-leaderboard -n fastapi-leaderboard
 sudo k3s kubectl rollout status deployment fastapi-leaderboard -n fastapi-leaderboard
