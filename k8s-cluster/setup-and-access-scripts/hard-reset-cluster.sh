@@ -28,3 +28,7 @@ sudo k3s kubectl exec -it redis-master-leader-0 -n redis-cluster -c redis-master
 echo "Another 10s"
 sleep 10
 sudo k3s kubectl exec -it redis-master-leader-0 -n redis-cluster -c redis-master-leader -- redis-cli cluster info
+
+echo "7. Restarting FastAPI pods now that Redis Cluster is ready..."
+sudo k3s kubectl rollout restart deployment fastapi-leaderboard -n fastapi-leaderboard
+sudo k3s kubectl rollout status deployment fastapi-leaderboard -n fastapi-leaderboard
